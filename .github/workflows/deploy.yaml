@@ -70,3 +70,4 @@ jobs:
           CLUSTER: prod-gcp
           RESOURCE: .nais/job.yaml
           WORKLOAD_IMAGE: ${{ needs.build.outputs.image-cron }}
+          WORKLOAD_NAME: god-morgen-cron

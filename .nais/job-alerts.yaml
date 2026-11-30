@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: god-morgen-cron
+  namespace: the-g-team
+spec:
+  groups:
+    - name: god-morgen-sync-alerts
+      rules:
+        - alert: GodMorgenErrorLogs
+          expr: sum(loki:service:loglevel:count1m{service_namespace="the-g-team", service_name="god-morgen", detected_level="error"}) > 1
+          for: 90m
+          annotations:
+            summary: "God-Morgen job is logging more than one error"
+            action: "Check logs with `kubectl logs -n god-morgen -l app=god-morgen --tail=100`"
+            message: "God-Morgen sync job is logging errors"
+            dashboard_url: "https://grafana.nav.cloud.nais.io/goto/efq6im5i3mewwf"
+          labels:
+            severity: warning
+            namespace: the-g-team
+
+        - alert: God-MorgenSyncMissing
+          expr: kube_cronjob_status_last_schedule_time{cronjob="god-morgen-cron",k8s_cluster_name="prod",namespace="the-g-team"} > kube_cronjob_status_last_successful_time{cronjob="god-morgen-cron",k8s_cluster_name="prod",namespace="the-g-team"}
+          for: 5m
+          annotations:
+            summary: "God-Morgen sync job has a failed job"
+            action: "Check if the CronJob is running: `kubectl get naisjob god-morgen -the-g-team` and `kubectl get pods -n the-g-team`."
+            message: "The last jobs have failed"
+            dashboard_url: "https://grafana.nav.cloud.nais.io/goto/efq6im5i3mewwf"
+          labels:
+            severity: warning
+            namespace: the-g-team

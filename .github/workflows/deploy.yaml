@@ -5,8 +5,8 @@ on:
       - main
 
 jobs:
-  build:
-    name: Build and push
+  build-app:
+    name: Build and push app
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -23,13 +23,33 @@ jobs:
         id: changed-files
         uses: "nais/what-changed@bc3dad0463b36ad29044134bba5898f0af73c34c" # ratchet:nais/what-changed@main
         with:
-          files: .nais/app.yaml,.nais/job.yaml,.nais/valkey.yaml
+          files: .nais/app.yaml
       - name: Build and push image and SBOM to OCI registry
         if: steps.changed-files.outputs.changed != 'only-inputs'
         uses: nais/docker-build-push@6394144a53cad0332745f24a8302f5efaf81719a # ratchet:nais/docker-build-push@v1.0.0
         id: docker-build-push
         with:
           team: the-g-team
+
+  build-job:
+    name: Build and push job
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+    outputs:
+      image: ${{ steps.docker-build-push.outputs.image }}
+      image-cron: ${{ steps.docker-build-push-cron.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0 # Fetch all history for what-changed action
+      - name: Determine what to do
+        id: changed-files
+        uses: "nais/what-changed@bc3dad0463b36ad29044134bba5898f0af73c34c" # ratchet:nais/what-changed@main
+        with:
+          files: .nais/job.yaml,.nais/job-alerts.yaml
       - name: Build and push cron image and SBOM to OCI registry
         if: steps.changed-files.outputs.changed != 'only-inputs'
         uses: nais/docker-build-push@6394144a53cad0332745f24a8302f5efaf81719a # ratchet:nais/docker-build-push@v1.0.0
@@ -41,7 +61,7 @@ jobs:
 
   deploy-app:
     name: Deploy app
-    needs: [build]
+    needs: [build-app]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -57,7 +77,7 @@ jobs:
 
   deploy-job:
     name: Deploy job
-    needs: [build]
+    needs: [build-job]
     runs-on: ubuntu-latest
     permissions:
       contents: read

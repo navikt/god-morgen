@@ -1,1 +1,1 @@
-FROM cgr.dev/chainguard/curl:latest@sha256:6063fdecb578e233aff1ad2673cba2a79cb602bdd3770067aa2529bf79ed3593
+FROM cgr.dev/chainguard/curl:latest@sha256:768dce6fbfa34c0ba559f7d5e2f7bf66f67dce6e34755e897f5a2f34d7ac68ee
